@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1d2a52;color:#f4efe2;font:14px 'M PLUS 1p',sans-serif;touch-action:none;user-select:none}
-canvas{display:block}
+canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh}
 #menu{position:fixed;inset:0;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 20% 15%,rgba(56,214,255,.22),transparent 45%),radial-gradient(circle at 82% 20%,rgba(255,94,180,.2),transparent 42%),linear-gradient(160deg,rgba(12,26,64,.92),rgba(20,52,96,.84))}
 #menu::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(120,235,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,235,255,.07) 1px,transparent 1px);background-size:36px 36px;opacity:.65}
 h1{font:clamp(28px,7vw,54px) 'Dela Gothic One',sans-serif;margin:0 0 4px;background:linear-gradient(180deg,#ffffff 0%,#b8f2ff 48%,#4ea8ff 52%,#e8fbff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #0e244c) drop-shadow(0 0 14px rgba(72,212,255,.45))}
@@ -393,7 +393,7 @@ ren.setPixelRatio(Math.min(1.1,devicePixelRatio||1));
 document.body.prepend(ren.domElement);
 cam.position.set(0,90,-600);
 function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
-addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));if(window.visualViewport)visualViewport.addEventListener('resize',size);size();
+addEventListener('resize',size);addEventListener('orientationchange',()=>{size();setTimeout(size,250);setTimeout(size,700)});if(window.visualViewport)visualViewport.addEventListener('resize',size);size();
 // Map choice is saved and applied on page load (the Map button reloads the game).
 const MAP='sea';
 try{localStorage.setItem('japan96_map','sea')}catch(e){}
@@ -4129,10 +4129,34 @@ if(walk&&window.j96OnlineMode==='land')landStep(dt);
  else if(!walk)restorePilotArmsToBody();
  if(walk&&!manned&&punchState.shake>0){const s=punchState.shake*.35;cam.position.x+=(R()-.5)*s;cam.position.y+=(R()-.5)*s}
 }
+
+// ---- Game controller support: the pad sends the same key presses as the keyboard ----
+const PAD_MAP={0:'Space',1:'KeyC',2:'KeyJ',3:'KeyK',4:'ShiftLeft',5:'KeyE',6:'KeyV',7:'KeyF',9:'Escape',12:'KeyW',13:'KeyS',14:'KeyA',15:'KeyD'};
+const padDown={};
+function padKey(type,code){window.dispatchEvent(new KeyboardEvent(type,{code,key:code,bubbles:true}))}
+function pollPads(dt){
+ const pads=navigator.getGamepads?navigator.getGamepads():[];
+ let pad=null;for(const p of pads)if(p&&p.connected){pad=p;break}
+ if(!pad){for(const c of Object.keys(padDown))if(padDown[c]){padDown[c]=false;padKey('keyup',c)}return}
+ const want={};
+ for(const [i,code] of Object.entries(PAD_MAP)){const b=pad.buttons[i];if(b&&b.pressed)want[code]=true}
+ const lx=pad.axes[0]||0,ly=pad.axes[1]||0;
+ if(lx<-.4)want.KeyA=true;if(lx>.4)want.KeyD=true;if(ly<-.4)want.KeyW=true;if(ly>.4)want.KeyS=true;
+ for(const c of new Set([...Object.keys(padDown),...Object.keys(want)])){
+  const on=!!want[c];
+  if(on!==!!padDown[c]){padDown[c]=on;padKey(on?'keydown':'keyup',c)}
+ }
+ // right stick turns the on-foot character
+ const rx=pad.axes[2]||0,ry=pad.axes[3]||0;
+ if(walk&&!paused&&playing()){
+  if(Math.abs(rx)>.15)walk.yaw-=rx*dt*2.6;
+  if(Math.abs(ry)>.15)walk.pitch=Math.max(-.6,Math.min(.6,(walk.pitch||0)+ry*dt*1.8));
+ }
+}
 function frame(now){
  requestAnimationFrame(frame);
  const gap=(now-last)/1000;if(settings.cap&&gap<1/settings.cap-.002)return;
- const dt=Math.min(.05,Math.max(.001,gap));last=now;
+ const dt=Math.min(.05,Math.max(.001,gap));last=now;pollPads(dt);
  fpsN++;fpsT+=gap;if(fpsT>.5){if(settings.fps)$('#fps').textContent=Math.round(fpsN/fpsT)+' FPS';fpsN=fpsT=0}
  if(playing()){if(!paused){tick(dt);if(playing()){updateHud(dt);ren.render(scene,cam);updateMarkers()}}return}
  for(const p of planes)p.el.style.display='none';
