@@ -299,6 +299,8 @@ body.touch #crosshair{opacity:.85}
 #touch #t-use.off{opacity:.3}
 #rotate-hint{display:none;position:fixed;inset:0;z-index:999;background:#1d2a52;color:#f4efe2;align-items:center;justify-content:center;text-align:center;font:700 18px 'M PLUS 1p',sans-serif;padding:24px;box-sizing:border-box}
 @media (orientation:portrait) and (pointer:coarse){#rotate-hint{display:flex}}
+/* phones held upright: shrink the menus so they fit the screen */
+@media (max-width:520px){html{-webkit-text-size-adjust:100%}#menu>div{zoom:.8}}
 </style></head><body>
 <div id="rotate-hint">Turn your phone sideways to play Japan 96.</div><div id="bazooka-scope" aria-hidden="true"><div class="optic-ring"></div><div class="optic-v"></div><div class="optic-h"></div><div class="optic-dot"></div><div class="optic-label">BAZOOKA · 3×</div></div>
 <div id="menu"><div id="home"><h1>Japan 96</h1><p>Five minutes over the sea. Every pilot for themselves.</p><label class="name-field">Pilot name<input id="pilot-name" maxlength="16" placeholder="You" autocomplete="off"></label><button id="go">Start</button><button id="customize-open">Customization</button><button id="controls-open" class="menu-secondary">Controls</button><button id="settings-open" class="menu-secondary">Settings</button>
@@ -4137,6 +4139,7 @@ function frame(now){
  if(pv){renderPreview(dt);return}
  if($('#home').hidden===false){const a=now*.00004;cam.position.set(Math.sin(a)*820,210,Math.cos(a)*820);cam.up.set(0,1,0);cam.lookAt(0,60,0);if(seaTex)seaTex.offset.x=(now*.00001)%1;ren.render(scene,cam)}
 }
+
 loadCustomPrefs();cleanPrefs();buildPilot();applyPilotStyle();applySettings();show('home');requestAnimationFrame(frame);
 
 </script>
