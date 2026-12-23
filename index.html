@@ -6,7 +6,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;700&display=swap" rel="stylesheet">
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1d2a52;color:#f4efe2;font:14px 'M PLUS 1p',sans-serif;touch-action:none;user-select:none}
-canvas{display:block;position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh}
+canvas{display:block}
+body>canvas{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh}
 #menu{position:fixed;inset:0;overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 16px calc(20px + env(safe-area-inset-bottom,0px));background:radial-gradient(circle at 20% 15%,rgba(56,214,255,.22),transparent 45%),radial-gradient(circle at 82% 20%,rgba(255,94,180,.2),transparent 42%),linear-gradient(160deg,rgba(12,26,64,.92),rgba(20,52,96,.84))}
 #menu::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(120,235,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(120,235,255,.07) 1px,transparent 1px);background-size:36px 36px;opacity:.65}
 h1{font:clamp(28px,7vw,54px) 'Dela Gothic One',sans-serif;margin:0 0 4px;background:linear-gradient(180deg,#ffffff 0%,#b8f2ff 48%,#4ea8ff 52%,#e8fbff 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 3px 0 #0e244c) drop-shadow(0 0 14px rgba(72,212,255,.45))}
@@ -89,7 +90,7 @@ small{opacity:.85;display:block}
 .mk-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:14px;align-items:center}
 @media(max-width:680px){.mk-grid{grid-template-columns:1fr}}
 #pv-wrap{position:relative;height:240px;border-radius:12px;overflow:hidden;border:2px solid rgba(244,239,226,.28);background:radial-gradient(circle at 50% 40%, #2a4d7a 0%, #12203a 100%)}
-#pv-wrap canvas{width:100%!important;height:100%!important;display:block}
+#pv-wrap canvas{position:absolute;inset:0;width:100%!important;height:100%!important;display:block}
 #pv-label{position:absolute;left:10px;bottom:8px;font:700 11px 'M PLUS 1p',sans-serif;background:rgba(0,0,0,.45);padding:3px 9px;border-radius:999px;pointer-events:none}
 #opts{text-align:left;max-height:280px;overflow:auto;padding-right:4px}
 #opts p{font:700 12px 'M PLUS 1p',sans-serif;margin:10px 0 4px;opacity:.9;text-transform:uppercase;letter-spacing:.05em}
